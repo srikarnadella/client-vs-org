@@ -17,6 +17,9 @@ nav a { text-decoration: none; color: var(--muted); }
 nav a:hover { color: var(--ink); }
 section { padding-top: 112px; }
 .intro { padding-top: 56px; }
+figure { margin-top: 40px; }
+figure img { display: block; width: 100%; height: auto; border-radius: 14px; }
+figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 10px; max-width: 68ch; }
 h1 { font-size: clamp(2.1rem, 5.6vw, 4.2rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 600; max-width: 18ch; text-wrap: balance; margin-bottom: 24px; }
 h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; margin-bottom: 24px; }
 h3 { font-size: 1rem; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
@@ -80,7 +83,7 @@ main { padding-bottom: 120px; }
   .row > span { grid-column: 1 / -1; margin-top: 8px; }
   .tile { padding: 10px; font-size: 0.85rem; }
   table, tbody, tr, tbody td, tr.group th { display: block; }
-  thead { position: absolute; clip-path: inset(50%); }
+  thead { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   tbody tr:not(.group) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; padding-top: 16px; }
   tbody td:first-child { grid-column: 1 / -1; font-weight: 600; }
   tbody td[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: 0.85rem; }
