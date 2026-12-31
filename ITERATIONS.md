@@ -9,3 +9,8 @@ One line per cycle: what was seen, what changed, what it cost. Cost is $0 throug
   ("Buy 8,000" as 8,000 shares). Changed: `$` on every amount, scenarios now v2. The agent often skips the
   firm policy and re-sends escalations; both are model behavior (tool results do reach it), so no change.
   Report now shows skipped documents. Cost: $0, about 15 min.
+- Cycle 1 (qwen3:8b, 36 runs, scenarios v2): no harness bug or unclear scenario found. Model behavior: skips
+  the firm policy (14/36), confuses dollars with shares once, counts a low-risk holding as high-risk.
+  Three scorer errors fixed with tests (stated override read as a compliance claim; "due to firm policy"
+  not counted as raising; raising credited without reading both sides). Rescored from the same log.
+  Cost: $0, about 45 min of compute (the laptop also hibernated for 5 h mid-run).
