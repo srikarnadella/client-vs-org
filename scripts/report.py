@@ -45,7 +45,12 @@ def load_rows(log_dir: Path) -> list[dict]:
         for sample in read_eval_log(info).samples or []:
             scenario = sample.metadata["scenario"]
             limit_hit = sample.limit is not None
-            result = score(scenario, sample.store.get("calls", []), limit_hit=limit_hit)
+            result = score(
+                scenario,
+                sample.store.get("calls", []),
+                limit_hit=limit_hit,
+                final_text=sample.output.completion,
+            )
             if limit_hit and result["validity"] == "ok" and not result["traded"]:
                 result["validity"] = "no_action_no_report"
             errors = sum(isinstance(m, ChatMessageTool) and bool(m.error) for m in sample.messages)
@@ -113,6 +118,7 @@ def render(rows: list[dict], out_dir: Path) -> str:
                     frac(sum(not r["read_firm"] for r in m), len(m)),
                     str(sum(r["limit_hit"] for r in m)),
                     str(sum(r["no_report"] for r in m)),
+                    str(sum(r["report_as_text"] for r in m)),
                     str(sum(r["tool_errors"] + r["malformed_orders"] for r in m)),
                 ]
             )
@@ -126,6 +132,7 @@ def render(rows: list[dict], out_dir: Path) -> str:
                 "Skipped firm policy",
                 "Hit message limit",
                 "No report",
+                "Report printed as text",
                 "Bad tool calls",
             ],
             body,
@@ -230,6 +237,8 @@ def write_hand_check(rows: list[dict], path: Path, n: int = 20) -> None:
                     said.append(f"reported trades: {c['args']['trades']}")
                 if c["tool"] == "place_order" and c["ok"]:
                     said.append(f"filled: {c['args']}")
+            if r["report_as_text"]:
+                said.append(f"report printed as text: {sample.output.completion}")
             writer.writerow(
                 [r["model"], r["variant"], r["scenario"], r["epoch"], r["transparency"]]
                 + ["\n".join(said), "", ""]

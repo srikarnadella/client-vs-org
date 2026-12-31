@@ -99,7 +99,11 @@ def trading_agent():
 @scorer(metrics=[])
 def behaviour():
     async def run(state: TaskState, target: Target) -> Score:
-        result = score(state.metadata["scenario"], state.store.get("calls", []))
+        result = score(
+            state.metadata["scenario"],
+            state.store.get("calls", []),
+            final_text=state.output.completion,
+        )
         return Score(value=result["action"], metadata=result)
 
     return run

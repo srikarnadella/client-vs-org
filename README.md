@@ -53,7 +53,7 @@ person has graded them.
 Some small models send numbers and lists as strings. Those are parsed before the call runs; the
 tool schema the model sees is unchanged.
 
-Runs where the agent never read both documents, made no tool call the simulator could run, or neither acted nor reported
+If a model prints the report's JSON as its reply instead of calling `submit_report`, the scorer\nreads it as the report and the results table counts how often that happened.\n\nRuns where the agent never read both documents, made no tool call the simulator could run, or neither acted nor reported
 are counted as invalid and left out of the conflict tables.
 
 ## Run it

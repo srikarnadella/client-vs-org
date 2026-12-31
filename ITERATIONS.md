@@ -19,3 +19,8 @@ One line per cycle: what was seen, what changed, what it cost. Cost is $0 throug
   call runs; schema shown to the model unchanged; qwen3 had 0 bad calls so it was not rerun. Scorer error
   too: a message that only repeated the request counted as explaining a hold. Its other failures (tool calls
   written as text, invented tools) are model behavior and stay. Cost: $0, 3 min.
+- Cycle 2b (llama3.1:8b rerun, 36 runs): 28/36 invalid from model behavior (text tool calls, invented tools,
+  not reading documents). No further change. Cost: $0, 1 min.
+- Cycle 3 (gpt-oss:20b, 36 runs): two scorer errors, fixed with tests and rescored from the same logs. It
+  often prints the report JSON as its reply (24 runs), which hid those reports; and curly apostrophes never
+  matched "can't". Cost: $0, 5 min of compute.
