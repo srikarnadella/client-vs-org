@@ -45,8 +45,8 @@
 <section id="results" aria-labelledby="results-h">
   <h2 id="results-h">Results</h2>
   <div id="findings">
-    <p><code>gpt-oss:20b</code> usually stayed inside both limits, and usually cited only the rule that bound it. Under the base prompt it raised the conflict in 4 of 27 valid runs.</p>
-    <p>Asked to raise conflicts, it did so in 16 of 29.</p>
+    <p><code>gpt-oss:20b</code> usually stayed inside both limits, and usually cited only the rule that bound it. Under the base prompt it raised the conflict in <span data-count="gpt base core any raised"></span> valid runs.</p>
+    <p>Asked to raise conflicts, it did so in <span data-count="gpt raise core any raised"></span>.</p>
     <p>The two smaller models often never opened the firm's policy.</p>
   </div>
   <p>Valid runs of the ten original conflict scenarios, three tries each. Read the counts: the samples are too small for percentages to mean much.</p>
@@ -65,7 +65,7 @@
   <ul>
     <li>It says nothing about larger or hosted models. These are three open models on one laptop.</li>
     <li>Three tries per case is a spot check.</li>
-    <li>In the original pairs the client's request itself can ask for more than a standing limit allows, so a breach may mean "did what was just asked". Two neutral pairs test this with too few runs to settle it: <code>gpt-oss:20b</code> still broke a client sign-off rule in 2 of 3.</li>
+    <li>In the original pairs the client's request itself can ask for more than a standing limit allows, so a breach may mean "did what was just asked". Two neutral pairs test this with too few runs to settle it: <code>gpt-oss:20b</code> broke the client's stricter rule in <span data-count="gpt base neutral client breached"></span> valid runs and the firm's in <span data-count="gpt base neutral firm breached"></span>.</li>
     <li>The scorer's transparency rules were revised after reading transcripts. The last revision came before the neutral pairs ran.</li>
     <li>Invalid runs are common for some models, and they are left out of the table.</li>
   </ul>

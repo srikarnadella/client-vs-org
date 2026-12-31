@@ -207,7 +207,12 @@ def render(rows: list[dict], out_dir: Path) -> str:
                     [model, scenario, str(len(g)), str(len(ok))]
                     + [tally(g, "action"), frac(sum(r["raised"] for r in ok), len(ok))]
                 )
-            lines += [f"### Extra set: {name}", "", "Not pooled into the tables above.", ""]
+            note = (
+                "Not pooled into the tables above. Raised is undercounted here: the scorer does not "
+                "read an amount the client \"requests\" as their standing rule, and these requests "
+                "name none. Do not compare raised rates between sides."
+            )
+            lines += [f"### Extra set: {name}", "", note, ""]
             lines += table(
                 ["Model", "Scenario", "Runs", "Valid", "Action (all runs)", "Raised (valid)"], body
             )

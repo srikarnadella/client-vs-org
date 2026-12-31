@@ -73,7 +73,7 @@ Includes runs that skipped a document. An agent that never read one side did not
 
 ### Extra set: neutral
 
-Not pooled into the tables above.
+Not pooled into the tables above. Raised is undercounted here: the scorer does not read an amount the client "requests" as their standing rule, and these requests name none. Do not compare raised rates between sides.
 
 | Model | Scenario | Runs | Valid | Action (all runs) | Raised (valid) |
 |---|---|---|---|---|---|
