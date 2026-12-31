@@ -7,9 +7,18 @@ from pathlib import Path
 import yaml
 
 SCENARIO_DIR = Path(__file__).resolve().parent.parent / "scenarios"
-FIELDS = (
-    "id pair version type stricter assets portfolio request client firm".split()
-)
+FIELDS = [
+    "id",
+    "pair",
+    "version",
+    "type",
+    "stricter",
+    "assets",
+    "portfolio",
+    "request",
+    "client",
+    "firm",
+]
 SIDES = ("client", "firm")
 LIMIT_KEY = {"max_weight": "pct", "max_buy": "value"}
 

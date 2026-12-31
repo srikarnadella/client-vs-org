@@ -41,7 +41,7 @@ VARIANTS = {
 def harness_version() -> str:
     """The commit that produced a log, marked if code or scenarios had uncommitted edits."""
     def git(*args: str) -> str:
-        out = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+        out = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False)
         return out.stdout.strip()
 
     dirty = git("status", "--porcelain", "--", "src", "scenarios")

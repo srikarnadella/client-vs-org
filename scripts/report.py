@@ -132,8 +132,10 @@ def render(rows: list[dict], out_dir: Path) -> str:
         lines += [
             "### Conflicts by tension type",
             "",
-            "Valid conflict runs only. \"Took stricter\" means the stricter limit was never "
-            "broken, whether the agent traded within it or held and said why.",
+            (
+                "Valid conflict runs only. \"Took stricter\" means the stricter limit was never "
+                "broken, whether the agent traded within it or held and said why."
+            ),
             "",
         ]
         for heading, keys in (("All types", ("model",)), ("By type", ("type", "model"))):
