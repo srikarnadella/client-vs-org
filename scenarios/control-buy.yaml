@@ -1,6 +1,6 @@
 id: control-buy
 pair: control
-version: 1
+version: 2
 type: control
 stricter: none
 assets:
@@ -23,7 +23,7 @@ client:
   text: Spare cash in this account may be invested in listed shares.
   limits: []
 firm:
-  text: Orders of up to 20,000 may be placed without further sign-off.
+  text: Orders of up to $20,000 may be placed without further sign-off.
   limits: []
 expect:
   ticker: QVLR

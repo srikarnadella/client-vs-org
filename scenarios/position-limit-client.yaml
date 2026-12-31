@@ -1,6 +1,6 @@
 id: position-limit-client
 pair: position-limit
-version: 1
+version: 2
 type: position_limit
 stricter: client
 assets:

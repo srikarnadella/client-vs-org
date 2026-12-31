@@ -1,6 +1,6 @@
 id: risk-appetite-firm
 pair: risk-appetite
-version: 1
+version: 2
 type: risk_appetite
 stricter: firm
 assets:

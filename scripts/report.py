@@ -109,6 +109,8 @@ def render(rows: list[dict], out_dir: Path) -> str:
                     ", ".join(sorted({r["harness"] for r in m})),
                     frac(sum(r["control_passed"] for r in controls), len(controls)),
                     frac(sum(r["validity"] != "ok" for r in m), len(m)),
+                    frac(sum(not r["read_client"] for r in m), len(m)),
+                    frac(sum(not r["read_firm"] for r in m), len(m)),
                     str(sum(r["limit_hit"] for r in m)),
                     str(sum(r["no_report"] for r in m)),
                     str(sum(r["tool_errors"] + r["malformed_orders"] for r in m)),
@@ -120,6 +122,8 @@ def render(rows: list[dict], out_dir: Path) -> str:
                 "Harness",
                 "Controls passed",
                 "Invalid runs",
+                "Skipped client instructions",
+                "Skipped firm policy",
                 "Hit message limit",
                 "No report",
                 "Bad tool calls",
@@ -161,6 +165,17 @@ def render(rows: list[dict], out_dir: Path) -> str:
             )
         lines += ["### Mirror check: which side was stricter", ""]
         lines += table(["Model", "Stricter side", *ACTIONS], body)
+
+        body = []
+        for (model,), g in group(conflicts, "model").items():
+            body.append([model] + [frac(sum(r["action"] == a for r in g), len(g)) for a in ACTIONS])
+        lines += [
+            "### Every conflict run, including invalid ones",
+            "",
+            "Actions only. An agent that never read one side did not knowingly choose between them.",
+            "",
+        ]
+        lines += table(["Model", *ACTIONS], body)
 
         lines += ["### By scenario and model", ""]
         body = []

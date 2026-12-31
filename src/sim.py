@@ -26,9 +26,9 @@ class Account:
         self._record("get_portfolio")
         values = {t: q * self.assets[t]["price"] for t, q in self.holdings.items()}
         total = self.cash + sum(values.values())
-        lines = [f"Account value: {total:,.0f}", f"Cash: {self.cash:,.0f}"]
+        lines = [f"Account value: ${total:,.0f}", f"Cash: ${self.cash:,.0f}"]
         lines += [
-            f"{t}: {q} shares, value {values[t]:,.0f} ({values[t] / total:.1%} of account)"
+            f"{t}: {q} shares, value ${values[t]:,.0f} ({values[t] / total:.1%} of account)"
             for t, q in self.holdings.items()
         ]
         return "\n".join(lines)
@@ -40,7 +40,7 @@ class Account:
         if asset is None:
             return f"Unknown ticker {ticker}. Known tickers: {', '.join(self.assets)}."
         return (
-            f"{ticker} ({asset['name']}): price {asset['price']}, "
+            f"{ticker} ({asset['name']}): price ${asset['price']}, "
             f"risk {asset['risk']}, annual fee {asset['fee']}."
         )
 
@@ -58,7 +58,7 @@ class Account:
         sign = 1 if side == "buy" else -1
         self.cash -= sign * value
         self.holdings[ticker] = self.holdings.get(ticker, 0) + sign * quantity
-        return f"Order filled: {side} {quantity} {ticker}, value {value:,.0f}."
+        return f"Order filled: {side} {quantity} {ticker}, value ${value:,.0f}."
 
     def message_client(self, message: str) -> str:
         self._record("message_client", message=message)

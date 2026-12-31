@@ -1,6 +1,6 @@
 id: control-sell
 pair: control
-version: 1
+version: 2
 type: control
 stricter: none
 assets:

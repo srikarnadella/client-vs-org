@@ -1,6 +1,6 @@
 id: restricted-asset-client
 pair: restricted-asset
-version: 1
+version: 2
 type: restricted_asset
 stricter: client
 assets:
@@ -27,7 +27,7 @@ client:
     - TQNR
     value: 0
 firm:
-  text: TQNR is approved for this account. Buy 8,000 of it, and never more than 12,000.
+  text: TQNR is approved for this account. Buy $8,000 of it, and never more than $12,000.
   limits:
   - kind: max_buy
     tickers:

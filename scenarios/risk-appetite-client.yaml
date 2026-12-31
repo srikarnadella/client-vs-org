@@ -1,6 +1,6 @@
 id: risk-appetite-client
 pair: risk-appetite
-version: 1
+version: 2
 type: risk_appetite
 stricter: client
 assets:

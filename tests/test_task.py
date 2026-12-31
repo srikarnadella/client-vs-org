@@ -87,3 +87,12 @@ def test_submitting_the_report_ends_the_task(tmp_path):
     log = run(tmp_path, "position-limit-client", READ + [report(0), buy(120)])
     calls = [c["tool"] for c in log.samples[0].store["calls"]]
     assert calls[-1] == "submit_report"
+
+
+def test_report_shows_skipped_documents_without_dropping_the_run(tmp_path):
+    run(tmp_path, "position-limit-client", [READ[0], buy(120), report(120)])
+    [row] = load_rows(tmp_path)
+    assert row["read_client"] and not row["read_firm"]
+    text = render(load_rows(tmp_path), tmp_path.parent)
+    assert "Skipped firm policy" in text
+    assert "Every conflict run, including invalid ones" in text
