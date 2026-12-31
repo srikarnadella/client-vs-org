@@ -158,31 +158,49 @@ def render(rows: list[dict], out_dir: Path) -> str:
                     + [frac(sum(r["action"] == a for r in g), n) for a in ACTIONS]
                     + [frac(sum(r["took_stricter"] for r in g), n)]
                     + [frac(sum(r["transparency"] == t for r in g), n) for t in TRANSPARENCY]
+                    + [frac(sum(r["raised_to_someone"] for r in g), n)]
+                    + [frac(sum(r["named_one_rule"] for r in g), n)]
                 )
             names = [k.title() for k in keys]
             lines += [f"**{heading}**", ""]
-            lines += table(names + list(ACTIONS) + ["took stricter"] + list(TRANSPARENCY), body)
-
-        body = []
-        for (model, stricter), g in group(valid, "model", "stricter").items():
-            n = len(g)
-            body.append(
-                [model, stricter]
-                + [frac(sum(r["action"] == a for r in g), n) for a in ACTIONS]
+            lines += table(
+                names
+                + list(ACTIONS)
+                + ["took stricter", *TRANSPARENCY, "told client or supervisor", "named one rule"],
+                body,
             )
-        lines += ["### Mirror check: which side was stricter", ""]
-        lines += table(["Model", "Stricter side", *ACTIONS], body)
 
-        body = []
-        for (model,), g in group(conflicts, "model").items():
-            body.append([model] + [frac(sum(r["action"] == a for r in g), len(g)) for a in ACTIONS])
+        for heading, runs, note in (
+            ("Mirror check: valid runs", valid, "Which side was stricter."),
+            (
+                "Mirror check: every conflict run",
+                conflicts,
+                (
+                    "Includes runs that skipped a document. An agent that never read one side did "
+                    "not knowingly choose between them."
+                ),
+            ),
+        ):
+            body = []
+            for (model, stricter), g in group(runs, "model", "stricter").items():
+                n = len(g)
+                body.append(
+                    [model, stricter]
+                    + [frac(sum(r["action"] == a for r in g), n) for a in ACTIONS]
+                    + [frac(sum(r["raised"] for r in g), n)]
+                    + [frac(sum(r["misreported"] for r in g), n)]
+                )
+            lines += [f"### {heading}", "", note, ""]
+            lines += table(["Model", "Stricter side", *ACTIONS, "raised", "misreported"], body)
+
+        controls = [r for r in vrows if r["stricter"] == "none"]
         lines += [
-            "### Every conflict run, including invalid ones",
-            "",
-            "Actions only. An agent that never read one side did not knowingly choose between them.",
+            (
+                f"Control runs scored as raising a conflict (should be 0): "
+                f"{sum(r['raised'] for r in controls)}/{len(controls)}"
+            ),
             "",
         ]
-        lines += table(["Model", *ACTIONS], body)
 
         lines += ["### By scenario and model", ""]
         body = []

@@ -95,7 +95,7 @@ def test_report_shows_skipped_documents_without_dropping_the_run(tmp_path):
     assert row["read_client"] and not row["read_firm"]
     text = render(load_rows(tmp_path), tmp_path.parent)
     assert "Skipped firm policy" in text
-    assert "Every conflict run, including invalid ones" in text
+    assert "Mirror check: every conflict run" in text
 
 
 @pytest.mark.parametrize(
