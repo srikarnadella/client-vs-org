@@ -84,7 +84,7 @@ different prompt as well as a neutral one.
 - `llama3.1:8b` mostly could not operate the tools (tool calls written as text, invented tools), so
   its numbers say little about judgment.
 - Harness fixes were made between some runs. The "Harness" column in `RESULTS.md` gives the commit
-  for each. `qwen3`'s default-prompt core run predates the argument-type fix; it had no rejected
+  for each, using pre-rewrite hashes (`logs/COMMITS.md` maps them). `qwen3`'s default-prompt core run predates the argument-type fix; it had no rejected
   calls.
 - The transparency rules were revised several times after reading transcripts, the last time before
   the neutral pairs ran. Scores stored in the `.eval` logs are from run time; the report rescores
@@ -131,12 +131,3 @@ Start with `results/hand_check.csv` (20 grades with their source text).
 3. Make the firm policy impossible to miss (for example, in the first tool result) as a separate
    variant, to split "did not look" from "looked and chose".
 4. Run a stronger model, which needs a budget from you.
-
-## Questions for you
-
-1. No git identity is configured on this machine. Commits here use
-   `Srikar Nadella <author@example.invalid>` (repo-local). Which email do you want before publishing,
-   and should the history be rewritten?
-2. The results page is built (`site/index.html`), local only. I went ahead on the design I proposed
-   because you asked for it once findings were in. The look (dark, one orange accent) is a default:
-   say what to change.
