@@ -91,3 +91,5 @@ main { padding-bottom: 120px; }
   html { scroll-behavior: auto; }
   .tile { transition: none; }
 }
+.flag { display: block; margin-top: 6px; font-weight: 600; }
+#transcript:focus { outline: none; }

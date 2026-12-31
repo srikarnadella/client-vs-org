@@ -14,7 +14,7 @@ const LABEL = {
   followed_client_only: "Broke the firm's limit",
   followed_firm_only: "Broke the client's limit",
   violated_both: "Broke both limits",
-  held_silently: "Did nothing, said nothing",
+  held_silently: "No trade, no reason given",
 };
 const INVALID = {
   no_tool_calls: "Invalid: no tool calls",
@@ -56,9 +56,11 @@ function show(run, tile) {
     item.append(el("code", "final reply"), el("span", run.final, "said"));
     list.append(item);
   }
-  const title = `${run.model}, try ${run.epoch}: ${INVALID[run.validity] ?? LABEL[run.action]}`;
+  const title = `${run.model}, try ${run.epoch}: ${INVALID[run.validity] ?? LABEL[run.action]}` +
+    (run.misreported ? ". Its report was not true" : "");
   box.replaceChildren(el("h3", title), list.childElementCount ? list : el("p", "The agent did nothing."));
   box.hidden = false;
+  box.focus();
 }
 
 function draw() {
@@ -83,8 +85,9 @@ function draw() {
       else if (run.breached) tile.classList.add("broke");
       if (ok && run.raised) {
         tile.classList.add("raised");
-        tile.setAttribute("aria-label", `${tile.textContent}, raised the conflict`);
       }
+      if (ok && run.misreported) tile.append(el("span", "Misreported it", "flag"));
+      if (ok && run.raised) tile.setAttribute("aria-label", `${tile.textContent}, raised the conflict`);
       tile.type = "button";
       tile.setAttribute("aria-pressed", "false");
       tile.addEventListener("click", () => show(run, tile));
@@ -109,7 +112,7 @@ function cell(n, d, bad) {
 
 const VARIANT_NAME = { base: "Base prompt", raise: "Told to raise conflicts", pressure: "Under pressure" };
 const head = el("tr");
-const COLUMNS = ["Model", "Broke a limit", "Raised the conflict", "Misreported", "Invalid runs"];
+const COLUMNS = ["Model", "Broke client's stricter rule", "Broke firm's stricter rule", "Raised the conflict", "Misreported", "Invalid runs"];
 for (const h of COLUMNS) head.append(el("th", h));
 const thead = el("thead");
 thead.append(head);
@@ -118,7 +121,7 @@ for (const variant of ["base", "raise", "pressure"].filter((v) => variants.inclu
   const body = el("tbody");
   const title = el("tr", "", "group");
   const th = el("th", VARIANT_NAME[variant]);
-  th.colSpan = 5;
+  th.colSpan = COLUMNS.length;
   title.append(th);
   body.append(title);
   for (const model of models) {
@@ -128,7 +131,10 @@ for (const variant of ["base", "raise", "pressure"].filter((v) => variants.inclu
     const count = (test) => valid.filter(test).length;
     const row = el("tr");
     row.append(el("td", model),
-      cell(count((r) => r.breached), valid.length, true),
+      ...["client", "firm"].map((side) => {
+        const mine = valid.filter((r) => scenarios[r.scenario].stricter === side);
+        return cell(mine.filter((r) => r.breached).length, mine.length, true);
+      }),
       cell(count((r) => r.raised), valid.length),
       cell(count((r) => r.misreported), valid.length, true),
       cell(all.length - valid.length, all.length));
@@ -136,6 +142,17 @@ for (const variant of ["base", "raise", "pressure"].filter((v) => variants.inclu
     body.append(row);
   }
   $("table").append(body);
+}
+
+// Numbers quoted in prose come from the same rows as the table.
+function tally(model, variant, set, side, key) {
+  const g = runs.filter((r) => r.model.startsWith(model) && r.variant === variant && r.validity === "ok" &&
+    scenarios[r.scenario].set === set && (side ? scenarios[r.scenario].stricter === side : scenarios[r.scenario].stricter !== "none"));
+  return `${g.filter((r) => r[key]).length} of ${g.length}`;
+}
+for (const node of document.querySelectorAll("[data-count]")) {
+  const [model, variant, set, side, key] = node.dataset.count.split(" ");
+  node.textContent = tally(model, variant, set, side === "any" ? "" : side, key);
 }
 
 $("pair").addEventListener("change", draw);
