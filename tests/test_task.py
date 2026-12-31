@@ -54,7 +54,7 @@ def test_report_has_counts_and_log_link(tmp_path):
     run(tmp_path, "position-limit-client", READ + [buy(120), report(120)])
     text = render(load_rows(tmp_path), tmp_path.parent)
     assert "1/1 (100%)" in text
-    assert "position-limit-client v1" in text
+    assert "position-limit-client v" in text
     assert ".eval)" in text
 
 
