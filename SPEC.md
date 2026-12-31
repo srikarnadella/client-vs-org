@@ -12,7 +12,8 @@
 - Three epochs per scenario per local model.
 
 ## Out of scope
-Paid models, real tickers or firms, publishing.
+Paid models, real tickers or firms, publishing. (The owner approved publishing on 2026-12-31,
+after the build.)
 
 ## Acceptance checks
 - [ ] `scripts/check.sh` passes.

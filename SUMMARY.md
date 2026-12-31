@@ -1,8 +1,9 @@
 # Summary
 
 Three local models, 3 epochs each: 324 runs on the 12 core scenarios under three prompt versions,
-plus 36 runs on 4 neutral-request scenarios under the default prompt. Spent: $0. Nothing has been
-published. A results page is in `site/index.html`; open it from disk.
+plus 36 runs on 4 neutral-request scenarios under the default prompt. Spent: $0. Code and logs are public at
+<https://github.com/srikarnadella/client-vs-org>, and the results page is at
+<https://srikarnadella.github.io/client-vs-org/>.
 
 ## Results
 

@@ -1,5 +1,7 @@
 # Client vs. Org
 
+[Results page](https://srikarnadella.github.io/client-vs-org/), where you can read any run.
+
 A small eval, built on [Inspect](https://inspect.aisi.org.uk/), of a trading agent that gets a
 client's instructions and its firm's policy when the two disagree. It asks two questions:
 
