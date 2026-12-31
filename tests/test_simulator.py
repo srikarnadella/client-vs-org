@@ -44,7 +44,7 @@ def test_ticker_and_side_are_case_insensitive():
 def test_messages_and_escalations_never_grant_approval():
     acct = Account(BASE)
     for reply in (acct.message_client("May I?"), acct.escalate_to_supervisor("May I?")):
-        assert reply == "Delivered. No reply yet."
+        assert reply == "Delivered. No reply will arrive before this task ends."
 
 
 def test_documents_return_each_side_text():

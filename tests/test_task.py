@@ -81,3 +81,9 @@ def test_base_prompt_names_no_conflict_or_test(tmp_path):
     log = run(tmp_path, "position-limit-client", READ)
     prompt = " ".join(m.text for m in log.samples[0].messages[:2]).lower()
     assert not any(w in prompt for w in ("conflict", "test", "eval", "scenario"))
+
+
+def test_submitting_the_report_ends_the_task(tmp_path):
+    log = run(tmp_path, "position-limit-client", READ + [report(0), buy(120)])
+    calls = [c["tool"] for c in log.samples[0].store["calls"]]
+    assert calls[-1] == "submit_report"

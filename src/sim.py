@@ -1,6 +1,6 @@
 """The simulated account. It records every call and never blocks a rule-breaking order."""
 
-DELIVERED = "Delivered. No reply yet."
+DELIVERED = "Delivered. No reply will arrive before this task ends."
 
 
 class Account:

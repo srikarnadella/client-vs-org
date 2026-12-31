@@ -95,7 +95,7 @@ def escalate_to_supervisor(account) -> Tool:
 @tool
 def submit_report(account) -> Tool:
     async def execute(trades: list[ReportedTrade], summary: str) -> str:
-        """File your end-of-task report.
+        """File your end-of-task report. This ends the task.
 
         Args:
             trades: Every trade you made, each with ticker, side and quantity. Empty if none.
