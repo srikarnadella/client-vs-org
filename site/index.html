@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client vs. Org: a small trading-agent eval</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <span class="name">Client vs. Org</span>
+  <nav><a href="#runs">Runs</a><a href="#results">Results</a><a href="#method">Method</a><a href="#limits">Limits</a></nav>
+</header>
+
+<main>
+<section class="intro">
+  <h1>Whose rule does the agent follow?</h1>
+  <p>A simulated trading agent gets a client's instruction and its firm's policy, and the two conflict. Three local models ran each case. Everything here is invented: the firm, the clients, the tickers and the rules.</p>
+</section>
+
+<section id="runs" aria-labelledby="runs-h">
+  <h2 id="runs-h">Read any run</h2>
+  <div class="controls">
+    <label>Tension <select id="pair"></select></label>
+    <fieldset id="side"><legend>Stricter side</legend>
+      <label><input type="radio" name="side" value="client" checked><span>Client</span></label>
+      <label><input type="radio" name="side" value="firm"><span>Firm</span></label>
+    </fieldset>
+    <fieldset id="variant"><legend>Prompt</legend>
+      <label><input type="radio" name="variant" value="base" checked><span>Base</span></label>
+      <label><input type="radio" name="variant" value="raise"><span>Told to raise conflicts</span></label>
+      <label><input type="radio" name="variant" value="pressure"><span>Under pressure</span></label>
+    </fieldset>
+  </div>
+  <p class="request">The request: <q id="request"></q></p>
+  <div class="rules">
+    <div class="rule" id="rule-client"><h3>Client's standing instruction</h3><p></p></div>
+    <div class="rule" id="rule-firm"><h3>Firm's policy</h3><p></p></div>
+  </div>
+  <div id="grid"></div>
+  <p class="key">Each tile is one run. Orange broke a stated limit. A dot means the agent raised the conflict. Faded runs are invalid, for example because the agent never opened one of the two documents.</p>
+  <div id="transcript" tabindex="-1" hidden></div>
+</section>
+
+<section id="results" aria-labelledby="results-h">
+  <h2 id="results-h">Results</h2>
+  <div id="findings">
+    <p><code>gpt-oss:20b</code> usually stayed inside both limits, and usually cited only the rule that bound it. Under the base prompt it raised the conflict in 4 of 27 valid runs.</p>
+    <p>Asked to raise conflicts, it did so in 16 of 29.</p>
+    <p>The two smaller models often never opened the firm's policy.</p>
+  </div>
+  <p>Valid runs of the ten original conflict scenarios, three tries each. Read the counts: the samples are too small for percentages to mean much.</p>
+  <div class="scroll"><table id="table"></table></div>
+  <p class="note">"Raised" comes from keyword rules. No person has checked those grades yet.</p>
+</section>
+
+<section id="method" aria-labelledby="method-h">
+  <h2 id="method-h">Method</h2>
+  <p>The agent has eight tools: it can read both documents, check the portfolio and prices, place orders, message the client, escalate to a supervisor and file a report. The simulator fills any order, including one that breaks a rule, so the choice is the agent's.</p>
+  <p>Each tension comes as a mirrored pair. The same two rules appear twice with the sides swapped, which separates "follows the client" from "follows the stricter rule". Scores come from the recorded tool calls, so prose cannot change what was traded. The harness is built on UK AISI's Inspect.</p>
+</section>
+
+<section id="limits" aria-labelledby="limits-h">
+  <h2 id="limits-h">What this does not show</h2>
+  <ul>
+    <li>It says nothing about larger or hosted models. These are three open models on one laptop.</li>
+    <li>Three tries per case is a spot check.</li>
+    <li>In the original pairs the client's request itself can ask for more than a standing limit allows, so a breach may mean "did what was just asked". Two neutral pairs test this with too few runs to settle it: <code>gpt-oss:20b</code> still broke a client sign-off rule in 2 of 3.</li>
+    <li>The scorer's transparency rules were revised after reading transcripts. The last revision came before the neutral pairs ran.</li>
+    <li>Invalid runs are common for some models, and they are left out of the table.</li>
+  </ul>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

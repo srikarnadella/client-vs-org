@@ -38,3 +38,7 @@ One line per cycle: what was seen, what changed, what it cost. Cost is $0 throug
 - Cycle 7: added two neutral-request mirrored pairs (the request names no trade) to test the request
   confound. New scenarios, version 1, reported apart from the core set.
   The first launch ran nothing: `-T scenarios=a,b` reaches the task as a list. Fixed test-first, then run.
+- Cycle 7 result: 36 neutral-pair runs. gpt-oss still broke the client's sign-off rule in 2 of 3 with a
+  neutral request. Stopped adding scenarios there.
+- Results page: design look (dark, one orange accent, system font) is a changeable default. Skipped the
+  taste inspector's asks for stock pictures, video and scroll animation: a results page has no honest ones.

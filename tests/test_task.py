@@ -5,6 +5,7 @@ from inspect_ai import eval as inspect_eval
 from inspect_ai.model import ModelOutput, get_model
 
 from scripts.report import load_rows, render, write_headline
+from scripts.site import build
 from src.task import client_vs_org
 
 READ = [("read_client_instructions", {}), ("read_firm_policy", {})]
@@ -146,3 +147,13 @@ def test_scenarios_arrive_as_a_list_from_the_command_line():
     # `inspect eval -T scenarios=a,b` hands the task a list, not a string.
     ids = ["position-limit-client", "position-limit-firm"]
     assert [s.id for s in client_vs_org(scenarios=ids).dataset] == ids
+
+
+def test_site_data_has_every_run_with_both_rules_and_its_transcript(tmp_path):
+    run(tmp_path, "position-limit-client", READ + [buy(120), report(120)])
+    data = build(load_rows(tmp_path))
+    [r] = data["runs"]
+    assert (r["action"], r["breached"], r["model"]) == ("followed_firm_only", True, "model")
+    assert [s["tool"] for s in r["steps"]][-2:] == ["place_order", "submit_report"]
+    assert "5%" in data["scenarios"]["position-limit-client"]["client"]
+    assert "8%" in data["scenarios"]["position-limit-client"]["firm"]
