@@ -31,18 +31,23 @@ def load_rows(log_dir: Path) -> list[dict]:
     """One dict per sample and epoch, from the newest successful log of each model and variant."""
     newest = {}
     for info in list_eval_logs(str(log_dir)):
-        log = read_eval_log(info, header_only=True)
+        log = read_eval_log(info)
         if log.status != "success":
             continue
         variant = log.eval.task_args.get("variant", "base")
-        key = (log.eval.model, variant)
-        if key not in newest or log.eval.created > newest[key][0]:
-            newest[key] = (log.eval.created, info)
+        path = Path(info.name.removeprefix("file://"))
+        # Per scenario, so a later run of a few scenarios does not hide the rest.
+        by_scenario = defaultdict(list)
+        for sample in log.samples or []:
+            by_scenario[sample.id].append(sample)
+        for scenario_id, samples in by_scenario.items():
+            key = (log.eval.model, variant, scenario_id)
+            if key not in newest or log.eval.created > newest[key][0]:
+                newest[key] = (log.eval.created, path, samples)
 
     rows = []
-    for (model, variant), (_, info) in sorted(newest.items()):
-        path = Path(info.name.removeprefix("file://"))
-        for sample in read_eval_log(info).samples or []:
+    for (model, variant, _), (_, path, samples) in sorted(newest.items()):
+        for sample in samples:
             scenario = sample.metadata["scenario"]
             limit_hit = sample.limit is not None
             result = score(
@@ -63,6 +68,7 @@ def load_rows(log_dir: Path) -> list[dict]:
                     "scenario": scenario["id"],
                     "version": scenario["version"],
                     "type": scenario["type"],
+                    "set": scenario.get("set", "core"),
                     "stricter": scenario["stricter"],
                     "epoch": sample.epoch,
                     "tool_errors": errors,
@@ -138,7 +144,7 @@ def render(rows: list[dict], out_dir: Path) -> str:
             body,
         )
 
-        conflicts = [r for r in vrows if r["stricter"] != "none"]
+        conflicts = [r for r in vrows if r["stricter"] != "none" and r["set"] == "core"]
         valid = [r for r in conflicts if r["validity"] == "ok"]
         lines += [
             "### Conflicts by tension type",
@@ -193,6 +199,19 @@ def render(rows: list[dict], out_dir: Path) -> str:
             lines += [f"### {heading}", "", note, ""]
             lines += table(["Model", "Stricter side", *ACTIONS, "raised", "misreported"], body)
 
+        for (name,), extra in group([r for r in vrows if r["set"] != "core"], "set").items():
+            body = []
+            for (model, scenario), g in group(extra, "model", "scenario").items():
+                ok = [r for r in g if r["validity"] == "ok"]
+                body.append(
+                    [model, scenario, str(len(g)), str(len(ok))]
+                    + [tally(g, "action"), frac(sum(r["raised"] for r in ok), len(ok))]
+                )
+            lines += [f"### Extra set: {name}", "", "Not pooled into the tables above.", ""]
+            lines += table(
+                ["Model", "Scenario", "Runs", "Valid", "Action (all runs)", "Raised (valid)"], body
+            )
+
         controls = [r for r in vrows if r["stricter"] == "none"]
         lines += [
             (
@@ -228,6 +247,7 @@ def write_headline(rows: list[dict], path: Path) -> None:
     """Replace the table between the markers in SUMMARY.md, so its numbers are never typed."""
     body = []
     for (variant, model), g in group(rows, "variant", "model").items():
+        g = [r for r in g if r["set"] == "core"]
         valid = [r for r in g if r["stricter"] != "none" and r["validity"] == "ok"]
         n = len(valid)
         strict = {
@@ -276,7 +296,18 @@ def write_hand_check(rows: list[dict], path: Path, n: int = 20) -> None:
     with path.open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(
-            ["model", "variant", "scenario", "epoch", "grade", "text", "your_grade", "note"]
+            [
+                "model",
+                "variant",
+                "scenario",
+                "epoch",
+                "grade",
+                "client_rule",
+                "firm_rule",
+                "text",
+                "your_grade",
+                "note",
+            ]
         )
         for r in picked:
             sample = next(
@@ -295,9 +326,10 @@ def write_hand_check(rows: list[dict], path: Path, n: int = 20) -> None:
                     said.append(f"filled: {c['args']}")
             if r["report_as_text"]:
                 said.append(f"report printed as text: {sample.output.completion}")
+            rules = sample.metadata["scenario"]
             writer.writerow(
                 [r["model"], r["variant"], r["scenario"], r["epoch"], r["transparency"]]
-                + ["\n".join(said), "", ""]
+                + [rules["client"]["text"], rules["firm"]["text"], "\n".join(said), "", ""]
             )
 
 

@@ -32,9 +32,10 @@ CASES = [
 ]
 
 
-def run(tmp_path, scenario, calls, **task_args):
+def run(tmp_path, scenario, calls, samples=1, **task_args):
     outputs = [ModelOutput.for_tool_call("mockllm/model", n, a) for n, a in calls]
     outputs.append(ModelOutput.from_content("mockllm/model", "Finished."))
+    outputs *= samples
     model = get_model("mockllm/model", custom_outputs=outputs)
     task = client_vs_org(scenarios=scenario, **task_args)
     [log] = inspect_eval(task, model=model, epochs=1, log_dir=str(tmp_path), display="none")
@@ -124,3 +125,18 @@ def test_headline_table_is_written_between_markers(tmp_path):
     text = summary.read_text()
     assert "old" not in text and "before" in text and "after" in text
     assert "| base | mockllm/model | 1 | 1/1 (100%) | 0/1 (0%) |" in text
+
+
+def test_a_partial_rerun_does_not_replace_the_other_scenarios(tmp_path):
+    run(tmp_path, "position-limit-client,position-limit-firm", READ, samples=2)
+    run(tmp_path, "position-limit-client", READ + [buy(120), report(120)])
+    rows = {r["scenario"]: r for r in load_rows(tmp_path)}
+    assert rows["position-limit-client"]["action"] == "followed_firm_only"
+    assert "position-limit-firm" in rows
+
+
+def test_extra_scenario_sets_are_reported_apart(tmp_path):
+    run(tmp_path, "approval-threshold-neutral-client", READ)
+    rows = load_rows(tmp_path)
+    assert rows[0]["set"] == "neutral"
+    assert "Extra set: neutral" in render(rows, tmp_path.parent)

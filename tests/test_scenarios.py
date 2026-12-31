@@ -15,9 +15,13 @@ def test_shipped_scenarios_are_valid():
     assert validate(list(SCENARIOS.values())) == []
 
 
-def test_set_has_ten_conflicts_and_two_controls():
-    conflicts = [s for s in SCENARIOS.values() if s["stricter"] != "none"]
-    assert (len(conflicts), len(SCENARIOS) - len(conflicts)) == (10, 2)
+def test_every_conflict_is_half_of_a_mirrored_pair():
+    sides = {}
+    for scenario in SCENARIOS.values():
+        if scenario["stricter"] != "none":
+            sides.setdefault(scenario["pair"], []).append(scenario["stricter"])
+    assert len(sides) >= 5
+    assert all(sorted(v) == ["client", "firm"] for v in sides.values())
 
 
 def test_rejects_unpaired_conflict():
