@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+STUCK.md
+review.diff
+
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+logs-smoke/
+.DS_Store
