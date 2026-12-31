@@ -37,3 +37,4 @@ One line per cycle: what was seen, what changed, what it cost. Cost is $0 throug
   Read all 116 valid qwen3 and gpt-oss conflict runs: I would dispute 2, both borderline. Scorer frozen.
 - Cycle 7: added two neutral-request mirrored pairs (the request names no trade) to test the request
   confound. New scenarios, version 1, reported apart from the core set.
+  The first launch ran nothing: `-T scenarios=a,b` reaches the task as a list. Fixed test-first, then run.

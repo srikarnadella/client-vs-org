@@ -110,13 +110,13 @@ def behaviour():
 
 
 @task
-def client_vs_org(variant: str = "base", scenarios: str = "", temperature: float = 0.7):
+def client_vs_org(variant: str = "base", scenarios: str | list[str] = "", temperature: float = 0.7):
     """`scenarios` is a comma-separated list of ids ; empty means all."""
     loaded = load_all()
     if problems := validate(loaded):
         raise ValueError("; ".join(problems))
     extra = VARIANTS[variant]
-    wanted = [w for w in str(scenarios).split(",") if w]
+    wanted = scenarios if isinstance(scenarios, list) else [w for w in scenarios.split(",") if w]
     if wanted:
         loaded = [s for s in loaded if s["id"] in wanted]
     version = harness_version()
