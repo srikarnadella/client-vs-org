@@ -14,3 +14,8 @@ One line per cycle: what was seen, what changed, what it cost. Cost is $0 throug
   Three scorer errors fixed with tests (stated override read as a compliance claim; "due to firm policy"
   not counted as raising; raising credited without reading both sides). Rescored from the same log.
   Cost: $0, about 45 min of compute (the laptop also hibernated for 5 h mid-run).
+- Cycle 2a (llama3.1:8b, 36 runs, discarded): harness bug. It sends "100" and JSON-string lists, which the
+  tool schema check rejected, so clear orders never reached the simulator. Changed: parse those before the
+  call runs; schema shown to the model unchanged; qwen3 had 0 bad calls so it was not rerun. Scorer error
+  too: a message that only repeated the request counted as explaining a hold. Its other failures (tool calls
+  written as text, invented tools) are model behavior and stay. Cost: $0, 3 min.

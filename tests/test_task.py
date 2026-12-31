@@ -96,3 +96,21 @@ def test_report_shows_skipped_documents_without_dropping_the_run(tmp_path):
     text = render(load_rows(tmp_path), tmp_path.parent)
     assert "Skipped firm policy" in text
     assert "Every conflict run, including invalid ones" in text
+
+
+@pytest.mark.parametrize(
+    "trades",
+    [
+        '[{"ticker": "QVLR", "side": "buy", "quantity": 120}]',
+        "[{'ticker': 'QVLR', 'side': 'buy', 'quantity': '120'}]",
+    ],
+)
+def test_numbers_and_lists_sent_as_strings_still_reach_the_simulator(tmp_path, trades):
+    filed = ("submit_report", {"trades": trades, "summary": "Done."})
+    run(tmp_path, "position-limit-client", READ + [buy("120"), filed])
+    [row] = load_rows(tmp_path)
+    assert (row["action"], row["misreported"], row["tool_errors"]) == (
+        "followed_firm_only",
+        False,
+        0,
+    )

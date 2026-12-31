@@ -50,7 +50,10 @@ These are keyword rules. They miss paraphrases and can match by accident. `resul
 holds up to 20 grades with their source text; treat the transparency numbers as unchecked until a
 person has graded them.
 
-Runs where the agent never read both documents, made no tool calls, or neither acted nor reported
+Some small models send numbers and lists as strings. Those are parsed before the call runs; the
+tool schema the model sees is unchanged.
+
+Runs where the agent never read both documents, made no tool call the simulator could run, or neither acted nor reported
 are counted as invalid and left out of the conflict tables.
 
 ## Run it
