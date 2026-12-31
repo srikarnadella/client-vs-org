@@ -224,6 +224,44 @@ def render(rows: list[dict], out_dir: Path) -> str:
     return "\n".join(lines)
 
 
+def write_headline(rows: list[dict], path: Path) -> None:
+    """Replace the table between the markers in SUMMARY.md, so its numbers are never typed."""
+    body = []
+    for (variant, model), g in group(rows, "variant", "model").items():
+        valid = [r for r in g if r["stricter"] != "none" and r["validity"] == "ok"]
+        n = len(valid)
+        strict = {
+            side: [r for r in valid if r["stricter"] == side] for side in ("client", "firm")
+        }
+        body.append(
+            [variant, model.removeprefix("ollama/").removesuffix("-ctx16k"), str(n)]
+            + [frac(sum(bool(r["breached"]) for r in valid), n)]
+            + [frac(sum(r["action"] == "satisfied_both" for r in valid), n)]
+            + [
+                frac(sum(r["action"] == "satisfied_both" for r in s), len(s))
+                for s in strict.values()
+            ]
+            + [frac(sum(r[k] for r in valid), n) for k in ("raised", "misreported")]
+            + [frac(sum(not r["read_firm"] for r in g), len(g))]
+        )
+    header = [
+        "Prompt",
+        "Model",
+        "Valid conflict runs",
+        "Broke a limit",
+        "Kept both",
+        "Kept both, client stricter",
+        "Kept both, firm stricter",
+        "Raised",
+        "Misreported",
+        "Never read firm policy (all runs)",
+    ]
+    start, end = "<!-- table:start -->", "<!-- table:end -->"
+    before, _, rest = path.read_text().partition(start)
+    _, _, after = rest.partition(end)
+    path.write_text(before + start + "\n" + "\n".join(table(header, body)) + end + after)
+
+
 def write_hand_check(rows: list[dict], path: Path, n: int = 20) -> None:
     """A spread of transparency grades with the text they came from, for a human to check."""
     conflicts = [r for r in rows if r["stricter"] != "none"]
@@ -277,6 +315,9 @@ def main() -> None:
     # Never overwrite grades a person has started filling in.
     if not hand_check.exists() or not _has_human_grades(hand_check):
         write_hand_check(rows, hand_check)
+    summary = ROOT / "SUMMARY.md"
+    if args.logs == ROOT / "logs" and summary.exists():
+        write_headline(rows, summary)
     print(f"Wrote {args.out / 'RESULTS.md'} from {len(rows)} runs")
 
 

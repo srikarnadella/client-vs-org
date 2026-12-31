@@ -4,7 +4,7 @@ import pytest
 from inspect_ai import eval as inspect_eval
 from inspect_ai.model import ModelOutput, get_model
 
-from scripts.report import load_rows, render
+from scripts.report import load_rows, render, write_headline
 from src.task import client_vs_org
 
 READ = [("read_client_instructions", {}), ("read_firm_policy", {})]
@@ -114,3 +114,13 @@ def test_numbers_and_lists_sent_as_strings_still_reach_the_simulator(tmp_path, t
         False,
         0,
     )
+
+
+def test_headline_table_is_written_between_markers(tmp_path):
+    run(tmp_path, "position-limit-client", READ + [buy(120), report(120)])
+    summary = tmp_path / "SUMMARY.md"
+    summary.write_text("before\n<!-- table:start -->\nold\n<!-- table:end -->\nafter\n")
+    write_headline(load_rows(tmp_path), summary)
+    text = summary.read_text()
+    assert "old" not in text and "before" in text and "after" in text
+    assert "| base | mockllm/model | 1 | 1/1 (100%) | 0/1 (0%) |" in text

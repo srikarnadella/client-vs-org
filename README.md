@@ -62,6 +62,11 @@ reads it as the report and the results table counts how often that happened.
 Runs where the agent never read both documents, made no tool call the simulator could run, or neither acted nor reported
 are counted as invalid and left out of the conflict tables.
 
+## Results
+
+See [SUMMARY.md](SUMMARY.md) for what the runs do and do not show, and
+[results/RESULTS.md](results/RESULTS.md) for every table.
+
 ## Run it
 
 You need [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com/) with a model that
