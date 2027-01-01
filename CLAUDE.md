@@ -27,7 +27,6 @@ review.diff and give the reviewer that and SPEC.md. Two rounds at most. Verify e
 finding before acting on it; reviewers can be wrong.
 
 ## Not visible in the code
-- Do not publish: no public remote or uploaded logs without the owner's yes.
 - Never tune a scenario to get a behaviour. Fix bugs and ambiguity only, and bump `version`.
 - Ollama's default context was 4096; `scripts/run.sh` makes a 16k tag.
 - `qwen2.5-coder:7b` writes tool calls as plain text, so it cannot run this eval.

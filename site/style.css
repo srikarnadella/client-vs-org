@@ -17,6 +17,10 @@ nav a { text-decoration: none; color: var(--muted); }
 nav a:hover { color: var(--ink); }
 section { padding-top: 112px; }
 .intro { padding-top: 56px; }
+.headline { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; }
+.headline code { font-size: 0.85em; color: inherit; }
+.headline span { color: var(--accent); }
+.basis { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
 figure { margin-top: 40px; }
 figure img { display: block; width: 100%; height: auto; border-radius: 14px; }
 figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 10px; max-width: 68ch; }
